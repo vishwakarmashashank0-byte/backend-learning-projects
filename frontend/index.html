@@ -17,7 +17,7 @@ li{display:flex;justify-content:space-between;align-items:center;padding:12px 4p
 <body>
 <div class="card">
 <h1>Task API Frontend</h1>
-<p>One frontend for all five learning backends. Pick a stack, start its API, then add tasks.</p>
+<p>One frontend for all six learning backends. Pick a stack, start its API, then add tasks.</p>
 <div class="row">
 <select id="stack">
 <option value="http://localhost:3000">Node — :3000</option>
@@ -25,6 +25,7 @@ li{display:flex;justify-content:space-between;align-items:center;padding:12px 4p
 <option value="http://localhost:5000">.NET — :5000</option>
 <option value="http://localhost:8081">Go — :8081</option>
 <option value="http://localhost:8001">PHP — :8001</option>
+<option value="http://localhost:8082">C++ — :8082</option>
 </select>
 <button onclick="load()">Connect</button>
 </div>
@@ -39,7 +40,7 @@ async function load(){
   try{
     const tasks=await (await fetch(base()+'/api/tasks')).json();
     s.textContent='Connected to '+base();
-    document.getElementById('list').innerHTML=tasks.map(t=>`<li><span class="${t.done?'done':''}">${t.title}</span><button class="del" onclick="del(${t.id})">Delete</button></li>`).join('')||'<li>No tasks yet.</li>';
+    document.getElementById('list').innerHTML=tasks.map(t=>'<li><span class="'+(t.done?'done':'')+'">'+t.title+'</span><button class="del" onclick="del('+t.id+')">Delete</button></li>').join('')||'<li>No tasks yet.</li>';
   }catch(e){s.textContent='Could not connect. Is that API running?';}
 }
 async function add(){

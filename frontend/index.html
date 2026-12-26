@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task API — Learning Frontend</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#17202b;margin:0;padding:32px 16px}
+.card{max-width:640px;margin:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 16px 40px rgba(0,0,0,.1)}
+h1{margin:0 0 6px}p{color:#64748b}.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+input,select{flex:1;padding:12px;border:1px solid #dbe2ef;border-radius:10px;font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+li{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #eef2f7}
+.done{text-decoration:line-through;color:#94a3b8}.del{background:#fee2e2;color:#b91c1c;padding:7px 12px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Task API Frontend</h1>
+<p>One frontend for all five learning backends. Pick a stack, start its API, then add tasks.</p>
+<div class="row">
+<select id="stack">
+<option value="http://localhost:3000">Node — :3000</option>
+<option value="http://localhost:8000">Python — :8000</option>
+<option value="http://localhost:5000">.NET — :5000</option>
+<option value="http://localhost:8081">Go — :8081</option>
+<option value="http://localhost:8001">PHP — :8001</option>
+</select>
+<button onclick="load()">Connect</button>
+</div>
+<div class="row"><input id="title" placeholder="New task title…"><button onclick="add()">Add Task</button></div>
+<p id="status">Not connected yet.</p>
+<ul id="list"></ul>
+</div>
+<script>
+const base=()=>document.getElementById('stack').value;
+async function load(){
+  const s=document.getElementById('status');
+  try{
+    const tasks=await (await fetch(base()+'/api/tasks')).json();
+    s.textContent='Connected to '+base();
+    document.getElementById('list').innerHTML=tasks.map(t=>`<li><span class="${t.done?'done':''}">${t.title}</span><button class="del" onclick="del(${t.id})">Delete</button></li>`).join('')||'<li>No tasks yet.</li>';
+  }catch(e){s.textContent='Could not connect. Is that API running?';}
+}
+async function add(){
+  const title=document.getElementById('title').value.trim();
+  if(!title)return;
+  await fetch(base()+'/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,done:false})});
+  document.getElementById('title').value='';
+  load();
+}
+async function del(id){await fetch(base()+'/api/tasks/'+id,{method:'DELETE'});load();}
+</script>
+</body>
+</html>
